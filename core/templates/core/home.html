@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Bem-vindo ao TCC-Forge</h1>
+<p class="muted">O TCC-Forge acompanha a construção do seu TCC desde o início. Ele não apenas mede coerência como também impede incoerência estrutural antes que ela aconteça.</p>
+
+<div class="card">
+  <a class="btn" href="{% url 'core:criar_projeto' %}">✔ Criar novo TCC</a>
+</div>
+
+<h2>Abrir TCC existente</h2>
+{% if projetos %}
+  {% for p in projetos %}
+    <div class="card">
+      <strong>{{ p.curso }} — {{ p.area_tematica }}</strong>
+      <div class="muted">{{ p.get_tipo_pesquisa_display }} · atualizado em {{ p.atualizado_em|date:"d/m/Y H:i" }}</div>
+      <div style="margin-top:10px;"><a class="btn small secondary" href="{% url 'core:dashboard' p.id %}">Abrir</a></div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">Nenhum projeto criado ainda.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - sbert_cache:/root/.cache
+    ports:
+      - "8000:8000"
+
+volumes:
+  sbert_cache:

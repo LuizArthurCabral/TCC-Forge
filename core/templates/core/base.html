@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}TCC-Forge{% endblock %}</title>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #171a23; --border: #262b38;
+    --text: #e7e9ee; --muted: #9aa1b2; --accent: #6c8dff;
+    --ok: #35c98f; --warn: #f0b429; --err: #ef5a6f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  header {
+    padding: 18px 32px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px; }
+  h1, h2, h3 { font-weight: 700; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px; margin-bottom: 20px;
+  }
+  .input {
+    width: 100%; padding: 10px 12px; margin-top: 4px; margin-bottom: 14px;
+    background: #10131a; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-size: 0.95rem;
+  }
+  label { font-size: 0.85rem; color: var(--muted); display: block; }
+  .btn {
+    display: inline-block; background: var(--accent); color: #fff; border: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 0.95rem; cursor: pointer;
+    text-decoration: none;
+  }
+  .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn.small { padding: 6px 12px; font-size: 0.85rem; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; }
+  .badge.ok { background: rgba(53,201,143,.15); color: var(--ok); }
+  .badge.warn { background: rgba(240,180,41,.15); color: var(--warn); }
+  .badge.err { background: rgba(239,90,111,.15); color: var(--err); }
+  .badge.muted { background: rgba(154,161,178,.15); color: var(--muted); }
+  .alert { border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+  .alert.AVISO, .alert.warn { background: rgba(240,180,41,.1); border: 1px solid rgba(240,180,41,.3); }
+  .alert.ERRO, .alert.err { background: rgba(239,90,111,.1); border: 1px solid rgba(239,90,111,.3); }
+  .alert.INFO { background: rgba(108,141,255,.1); border: 1px solid rgba(108,141,255,.3); }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .step { padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; border: 1px solid var(--border); color: var(--muted); }
+  .step.active { border-color: var(--accent); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+  .index-big { font-size: 3rem; font-weight: 800; }
+</style>
+</head>
+<body>
+<header>
+  <a href="{% url 'core:home' %}">TCC-Forge</a>
+  {% if projeto %}<span class="muted">{{ projeto.curso }} — {{ projeto.area_tematica }}</span>{% endif %}
+</header>
+<main>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Validação Global</h1>
+
+<div class="card">
+  <div class="index-big">{{ resultado.indice_estrutural }}</div>
+  <p>{{ resultado.interpretacao }}</p>
+</div>
+
+<div class="card">
+  <h3>Cobertura de Objetivos</h3>
+  {% if resultado.cobertura_objetivos %}
+    <table>
+      <tr><th>Objetivo Específico</th><th>Status</th></tr>
+      {% for c in resultado.cobertura_objetivos %}
+        <tr>
+          <td>{{ c.objetivo }}</td>
+          <td>
+            {% if c.status == "COBERTO" %}<span class="badge ok">✔ Coberto</span>
+            {% elif c.status == "PARCIAL" %}<span class="badge warn">⚠ Parcial</span>
+            {% else %}<span class="badge err">❌ Não coberto</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="muted">Seção de resultados ainda não avaliada.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Consistência Metodológica</h3>
+  <p>{{ resultado.consistencia_metodologica }}</p>
+  <h3>Dependências Respeitadas</h3>
+  <p>{% if resultado.dependencias_respeitadas %}Sim{% else %}Não{% endif %}</p>
+</div>
+
+<a class="btn secondary" href="{% url 'core:dashboard' projeto.id %}">Voltar ao painel</a>
+{% endblock %}

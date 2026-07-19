@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>{{ projeto.curso }} — {{ projeto.area_tematica }}</h1>
+<p class="muted">{{ projeto.get_tipo_pesquisa_display }} · Linha: {{ projeto.linha_pesquisa }}</p>
+
+<div class="card">
+  <h3>Indicadores Estruturais</h3>
+  {% for ind in indicadores %}
+    <p>
+      {% if ind.status == "VALIDADA" %}<span class="badge ok">✔</span>
+      {% elif ind.status == "PARCIAL" %}<span class="badge warn">⚠</span>
+      {% elif ind.status == "INCOERENTE" %}<span class="badge err">❌</span>
+      {% else %}<span class="badge muted">—</span>{% endif %}
+      <a href="{% url 'core:wizard_etapa' projeto.id ind.tipo %}" style="color:inherit; text-decoration:underline;">{{ ind.label }}</a>
+    </p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>Validação Final</h3>
+  <p class="muted">Calcula índice de coerência estrutural, cobertura de objetivos, consistência metodológica e dependências respeitadas.</p>
+  <a class="btn" href="{% url 'core:validar_estrutura_completa' projeto.id %}">✔ Validar Estrutura Completa</a>
+</div>
+
+<div class="card">
+  <h3>Exportação</h3>
+  <a class="btn secondary small" href="{% url 'core:exportar' projeto.id 'docx' %}">Exportar DOCX estruturado</a>
+  <a class="btn secondary small" href="{% url 'core:exportar' projeto.id 'relatorio' %}">Exportar relatório técnico</a>
+</div>
+{% endblock %}

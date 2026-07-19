@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Validação — {{ secao.get_tipo_display }}</h1>
+
+<div class="card">
+  {% if secao.status == "VALIDADA" %}
+    <span class="badge ok">✔ Validada</span>
+  {% elif secao.status == "PARCIAL" %}
+    <span class="badge warn">⚠ Parcialmente alinhada</span>
+  {% elif secao.status == "INCOERENTE" %}
+    <span class="badge err">❌ Incoerente</span>
+  {% endif %}
+
+  {% if alertas %}
+    <div style="margin-top:16px;">
+      {% for a in alertas %}
+        <div class="alert {{ a.nivel }}">
+          <strong>{{ a.mensagem }}</strong>
+          {% if a.sugestao %}<div class="muted" style="margin-top:6px;">{{ a.sugestao }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin-top:12px;">Nenhuma inconsistência encontrada.</p>
+  {% endif %}
+</div>
+
+<a class="btn secondary" href="{% url 'core:dashboard' projeto.id %}">Voltar ao painel</a>
+<a class="btn" href="{% url 'core:wizard_etapa' projeto.id tipo %}">Editar seção</a>
+{% endblock %}
