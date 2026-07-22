@@ -1,14 +1,40 @@
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tccforge_db
+      POSTGRES_USER: tccforge
+      POSTGRES_PASSWORD: tccforge_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tccforge -d tccforge_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   web:
     build: .
     command: >
       sh -c "python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DB_NAME: tccforge_db
+      DB_USER: tccforge
+      DB_PASSWORD: tccforge_dev
+      DB_HOST: db
+      DB_PORT: 5432
     volumes:
       - .:/app
       - sbert_cache:/root/.cache
     ports:
       - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
+  postgres_data:
   sbert_cache:
