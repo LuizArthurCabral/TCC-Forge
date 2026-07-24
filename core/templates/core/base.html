@@ -60,7 +60,13 @@
 <body>
 <header>
   <a href="{% url 'core:home' %}">TCC-Forge</a>
-  {% if projeto %}<span class="muted">{{ projeto.curso }} — {{ projeto.area_tematica }}</span>{% endif %}
+  <div style="display:flex; align-items:center; gap:14px;">
+    {% if projeto %}<span class="muted">{{ projeto.curso }} — {{ projeto.area_tematica }}</span>{% endif %}
+    {% if user.is_authenticated %}
+      <span class="muted">{{ user.get_full_name|default:user.username }}{% if user.perfil %} · {{ user.perfil.get_tipo_display }}{% endif %}</span>
+      <a href="{% url 'core:logout' %}" class="btn small secondary">Sair</a>
+    {% endif %}
+  </div>
 </header>
 <main>
   {% if messages %}

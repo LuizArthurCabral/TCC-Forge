@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Painel do Orientador</h1>
+<p class="muted">Acompanhamento de todos os TCCs sob sua orientação.</p>
+
+{% if resumo %}
+  {% for item in resumo %}
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>{{ item.projeto.curso }} — {{ item.projeto.area_tematica }}</strong>
+        {% if item.indice_estrutural is not None %}
+          <span class="badge {% if item.indice_estrutural >= 0.8 %}ok{% elif item.indice_estrutural >= 0.5 %}warn{% else %}err{% endif %}">
+            Índice: {{ item.indice_estrutural }}
+          </span>
+        {% else %}
+          <span class="badge muted">Ainda não validado</span>
+        {% endif %}
+      </div>
+      <div class="muted" style="margin:6px 0 12px;">
+        Aluno: {{ item.projeto.aluno.get_full_name|default:item.projeto.aluno.username }}
+        · {{ item.projeto.get_tipo_pesquisa_display }}
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        {% for ind in item.indicadores %}
+          <span class="step {% if ind.status == 'VALIDADA' %}active{% endif %}">
+            {% if ind.status == "VALIDADA" %}✔{% elif ind.status == "PARCIAL" %}⚠{% elif ind.status == "INCOERENTE" %}❌{% else %}—{% endif %}
+            {{ ind.label }}
+          </span>
+        {% endfor %}
+      </div>
+      <a class="btn small secondary" href="{% url 'core:dashboard' item.projeto.id %}">Acompanhar em detalhe</a>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">Nenhum TCC vinculado a você como orientador ainda.</p>
+{% endif %}
+{% endblock %}

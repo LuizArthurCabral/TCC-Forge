@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Entrar</h1>
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label>{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<div class="badge err">{{ error }}</div>{% endfor %}
+    {% endfor %}
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</div>
+<p class="muted">Não tem conta? <a href="{% url 'core:registro' %}">Criar conta</a></p>
+{% endblock %}

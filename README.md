@@ -52,6 +52,38 @@ Acesse `http://127.0.0.1:8000/`.
 - **Rastreabilidade** — versionamento de cada seção salvo a cada alteração (`VersaoSecao`)
 - **Django Admin** — todos os modelos registrados para inspeção/edição direta
 
+## Papéis: Aluno e Professor
+
+O sistema tem autenticação com dois papéis:
+
+- **Aluno**: cria e edita seu(s) próprio(s) TCC(s), acompanha indicadores, exporta
+  documentos. Só enxerga seus próprios projetos.
+- **Professor/Orientador**: acesso somente-leitura aos TCCs em que está vinculado
+  como orientador, via painel gerencial (`/professor/`) que lista todos os alunos
+  orientados com índice estrutural e status de cada seção.
+
+Ao criar um projeto, o aluno escolhe o orientador de uma lista de usuários
+cadastrados como Professor (dropdown filtrado por `Perfil.tipo == "PROFESSOR"`).
+
+## Autenticação (JWT via cookies httpOnly)
+
+A autenticação do site inteiro usa JWT (`djangorestframework-simplejwt`), não
+sessão do Django. Um middleware customizado (`core/middleware.py`) lê o
+`access_token` de um cookie `httpOnly`, autentica `request.user`, e renova
+silenciosamente usando o `refresh_token` quando o access token expira
+(30 minutos por padrão). O `/admin/` continua usando sessão padrão do Django
+(exigência do próprio Django Admin) — os dois mecanismos coexistem sem conflito,
+cada um restrito à sua área.
+
+No logout, o refresh token é colocado na blacklist (`token_blacklist`), invalidando-o de verdade.
+
+## Banco de dados
+
+Via Docker Compose, o banco é **PostgreSQL 16** (serviço `db`, dados persistidos
+em volume). Localmente sem Docker, cai automaticamente para **SQLite** se as
+variáveis de ambiente `DB_NAME` etc. não estiverem definidas — não exige
+configuração extra para rodar fora do Docker.
+
 ## Decisões técnicas registradas (para a Fase 5 do seu documento)
 
 1. **Sentence-BERT multilíngue** (`paraphrase-multilingual-MiniLM-L12-v2`) para
@@ -75,9 +107,22 @@ Acesse `http://127.0.0.1:8000/`.
 4. **python-docx** para exportação (em vez de gerar PDF diretamente): mais simples de manter;
    conversão para PDF real pode ser adicionada via LibreOffice headless se necessário.
 
-## O que NÃO está implementado ainda (fora do escopo de 1 semana)
+## Calibrando os limiares com dados reais
 
-- Autenticação/multiusuário (login de aluno/orientador)
+O arquivo `calibrar_limiares.py` na raiz roda pares de texto de exemplo através
+do motor de similaridade real e sugere limiares com base na separação entre
+pares "coerentes" e "incoerentes":
+
+```bash
+docker compose exec web python calibrar_limiares.py
+```
+
+Edite as listas de exemplo no topo do arquivo com frases reais do seu domínio
+antes de rodar.
+
+
+## O que NÃO está implementado ainda:
+
 - Avaliação com usuários reais (Fase 6 do seu documento — estudo de caso)
 - Geração assistida para outras seções além de Metodologia
 - Exportação em PDF nativo (atualmente DOCX)
@@ -87,10 +132,11 @@ Acesse `http://127.0.0.1:8000/`.
 
 ```
 core/
-  models.py            # Projeto, Secao, Alerta, VersaoSecao, ValidacaoGlobal
-  structural_engine.py # Grafo de dependências + motor de validação (o "cérebro" do sistema)
-  forms.py              # Formulários de cada etapa do wizard
-  views.py               # Wizard, validação, exportação
-  export.py               # Geração de DOCX (estruturado e relatório técnico)
-  templates/core/           # Templates HTML
+  models.py             # Perfil, Projeto, Secao, Alerta, VersaoSecao, ValidacaoGlobal
+  middleware.py         # Autenticação JWT via cookies httpOnly
+  structural_engine.py  # Grafo de dependências + motor de validação
+  forms.py               # Formulários de cada etapa do wizard + registro
+  views.py                # Wizard, validação, exportação, painel do professor
+  export.py                # Geração de DOCX (estruturado e relatório técnico)
+  templates/core/            # Templates HTML
 ```

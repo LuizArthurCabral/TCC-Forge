@@ -1,6 +1,28 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
+class Perfil(models.Model):
+    """Papel de um usuário no sistema: Aluno ou Professor/Orientador."""
+
+    TIPO_CHOICES = [
+        ("ALUNO", "Aluno"),
+        ("PROFESSOR", "Professor / Orientador"),
+    ]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="perfil")
+    tipo = models.CharField(max_length=10, choices=TIPO_CHOICES)
+
+    def __str__(self):
+        return f"{self.user.get_username()} ({self.get_tipo_display()})"
+
+    @property
+    def is_professor(self):
+        return self.tipo == "PROFESSOR"
+
+    @property
+    def is_aluno(self):
+        return self.tipo == "ALUNO"
 
 class Projeto(models.Model):
     """Representa um TCC em construção."""
@@ -17,7 +39,15 @@ class Projeto(models.Model):
     curso = models.CharField(max_length=200)
     area_tematica = models.CharField(max_length=200)
     linha_pesquisa = models.CharField(max_length=200)
-    orientador = models.CharField(max_length=200, blank=True)
+    aluno = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="projetos", null=True, blank=True,
+    )
+    orientador = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        related_name="projetos_orientados", null=True, blank=True,
+        limit_choices_to={"perfil__tipo": "PROFESSOR"},
+    )
     tipo_pesquisa = models.CharField(max_length=30, choices=TIPO_PESQUISA_CHOICES)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
@@ -27,6 +57,16 @@ class Projeto(models.Model):
 
     def get_absolute_url(self):
         return reverse("core:projeto_dashboard", args=[self.pk])
+
+    def pode_acessar(self, user):
+        """Aluno dono, orientador vinculado, ou staff podem ver o projeto."""
+        if user.is_staff:
+            return True
+        if self.aluno_id == user.id:
+            return True
+        if self.orientador_id == user.id:
+            return True
+        return False
 
     def secao(self, tipo):
         """Retorna (ou cria) a seção de um dado tipo para este projeto."""

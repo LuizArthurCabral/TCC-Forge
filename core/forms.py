@@ -1,19 +1,43 @@
 from django import forms
-from .models import Projeto
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
 
+from .models import Perfil, Projeto
+
+User = get_user_model()
+
+class RegistroForm(UserCreationForm):
+    tipo = forms.ChoiceField(choices=Perfil.TIPO_CHOICES, label="Você é")
+
+    class Meta:
+        model = User
+        fields = ["username", "first_name", "email"]
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        if commit:
+            Perfil.objects.create(user=user, tipo=self.cleaned_data["tipo"])
+        return user
 
 class ProjetoForm(forms.ModelForm):
+
     class Meta:
+
         model = Projeto
         fields = ["curso", "area_tematica", "linha_pesquisa", "orientador", "tipo_pesquisa"]
         widgets = {
             "curso": forms.TextInput(attrs={"class": "input"}),
             "area_tematica": forms.TextInput(attrs={"class": "input"}),
             "linha_pesquisa": forms.TextInput(attrs={"class": "input"}),
-            "orientador": forms.TextInput(attrs={"class": "input"}),
             "tipo_pesquisa": forms.Select(attrs={"class": "input"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["orientador"].queryset = User.objects.filter(perfil__tipo="PROFESSOR")
+        self.fields["orientador"].required = False
+        self.fields["orientador"].widget.attrs.update({"class": "input"})
+        self.fields["orientador"].empty_label = "Selecione um orientador"
 
 class ProblemaForm(forms.Form):
     contexto = forms.CharField(widget=forms.Textarea(attrs={"class": "input", "rows": 3}))
